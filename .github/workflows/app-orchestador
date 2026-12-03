@@ -1,27 +1,15 @@
 name: Main CI/CD Orchestrator
 
 on:
+  workflow_dispatch:
   pull_request:
-    branches: [ main ]
+    branches: [ main, master ]
   push:
-    branches: [ main ]
-    paths:
-      - 'Dockerfile'
-      - '*.py'
-      - 'requirements.txt'
-      - '.github/workflows/**'
+    branches: [ main, master ]
 
 jobs:
-  ci:
-    name: CI - Validación
-    uses: ./.github/workflows/ci.yaml
-    with:
-      image-name: hello-world-image
-
-  prepare-release:
+  prepare:
     name: Generar Versión
-    needs: ci
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
@@ -29,5 +17,17 @@ jobs:
     steps:
       - id: set-version
         run: echo "version=$(date +'%Y%m%d').${{ github.run_number }}" >> $GITHUB_OUTPUT
+
+  ci:
+    name: CI - Build y Push Docker Hub
+    needs: prepare
+    uses: ./.github/workflows/ci.yml
+    with:
+      image-name: hello-world-image
+      version: ${{ needs.prepare.outputs.version }}
+      publish: ${{ github.event_name != 'pull_request' }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
 
