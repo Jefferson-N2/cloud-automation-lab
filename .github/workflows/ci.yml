@@ -21,6 +21,7 @@ on:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    environment: CI_CD_ENVIROMENT
     timeout-minutes: 5
     steps:
       - name: Checkout repository
