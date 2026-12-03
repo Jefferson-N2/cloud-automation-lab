@@ -26,6 +26,7 @@ jobs:
       image-name: hello-world-image
       version: ${{ needs.prepare.outputs.version }}
       publish: ${{ github.event_name != 'pull_request' }}
+      env-name: CI_CD_ENVIROMENT
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
