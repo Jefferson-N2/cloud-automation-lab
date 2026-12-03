@@ -1,4 +1,4 @@
-name: CD - Deploy to Server
+name: CI - Build & Push Image
 
 on:
   workflow_call:
@@ -9,32 +9,37 @@ on:
       version:
         required: true
         type: string
-      container-name:
-        required: false
-        type: string
+      publish:
+        required: true
+        type: boolean
     secrets:
       DOCKERHUB_USERNAME:
         required: true
-      SERVER_HOST:
-        required: true
-      SERVER_USER:
-        required: true
-      SERVER_SSH_KEY:
+      DOCKERHUB_TOKEN:
         required: true
 
 jobs:
-  deploy:
+  build-and-push:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Desplegar contenedor en servidor por SSH
-        uses: appleboy/ssh-action@v1.0.3
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t ${{ inputs.image-name }}:build .
+
+      - name: Log in to Docker Hub
+        if: ${{ inputs.publish }}
+        uses: docker/login-action@v3
         with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          script: |
-            IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:${{ inputs.version }}"
-            sudo docker pull $IMAGE
-            sudo docker rm -f ${{ inputs.container-name }} || true
-            #sudo docker run -d --name ${{ inputs.container-name }} --restart unless-stopped $IMAGE
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Tag and push Docker image
+        if: ${{ inputs.publish }}
+        run: |
+          docker tag ${{ inputs.image-name }}:build ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:${{ inputs.version }}
+          docker tag ${{ inputs.image-name }}:build ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:${{ inputs.version }}
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:latest
