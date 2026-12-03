@@ -12,6 +12,9 @@ on:
       publish:
         required: true
         type: boolean
+      env-name:
+        required: true
+        type: string
     secrets:
       DOCKERHUB_USERNAME:
         required: true
