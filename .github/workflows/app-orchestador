@@ -30,14 +30,4 @@ jobs:
       - id: set-version
         run: echo "version=$(date +'%Y%m%d').${{ github.run_number }}" >> $GITHUB_OUTPUT
 
-  cd:
-    name: CD - Publicación
-    needs: [ ci, prepare-release ]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/cd.yml
-    with:
-      image-name: hello-world-image
-      version: ${{ needs.prepare-release.outputs.version }}
-    secrets:
-      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
