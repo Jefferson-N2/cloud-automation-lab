@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       container-name:
-        required: true
+        required: false
         type: string
     secrets:
       DOCKERHUB_USERNAME:
@@ -37,4 +37,4 @@ jobs:
             IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:${{ inputs.version }}"
             sudo docker pull $IMAGE
             sudo docker rm -f ${{ inputs.container-name }} || true
-            sudo docker run -d --name ${{ inputs.container-name }} --restart unless-stopped $IMAGE
+            #sudo docker run -d --name ${{ inputs.container-name }} --restart unless-stopped $IMAGE
