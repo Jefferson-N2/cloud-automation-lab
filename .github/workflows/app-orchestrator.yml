@@ -1,0 +1,32 @@
+name: Main CI/CD Orchestrator
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ main, master ]
+  push:
+    branches: [ main, master ]
+
+jobs:
+  prepare:
+    name: Generar Versión
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      version: ${{ steps.set-version.outputs.version }}
+    steps:
+      - id: set-version
+        run: echo "version=$(date +'%Y%m%d').${{ github.run_number }}" >> $GITHUB_OUTPUT
+
+  ci:
+    name: CI - Build y Push Docker Hub
+    needs: prepare
+    uses: ./.github/workflows/ci.yml
+    with:
+      image-name: hello-world-image
+      version: ${{ needs.prepare.outputs.version }}
+      publish: ${{ github.event_name != 'pull_request' }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
