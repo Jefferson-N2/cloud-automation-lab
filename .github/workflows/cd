@@ -1,0 +1,38 @@
+name: CD - Publish Image
+
+on:
+  workflow_call:
+    inputs:
+      image-name:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+    secrets:
+      DOCKERHUB_USERNAME:
+        required: true
+      DOCKERHUB_TOKEN:
+        required: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Iniciar sesión en Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Construir, etiquetar y publicar en Docker Hub
+        run: |
+          docker build -t ${{ inputs.image-name }}:build .
+          docker tag ${{ inputs.image-name }}:build ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:${{ inputs.version }}
+          docker tag ${{ inputs.image-name }}:build ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:${{ inputs.version }}
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:latest
