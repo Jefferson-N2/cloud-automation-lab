@@ -40,6 +40,9 @@ spec:
           env:
             - name: DOCKER_PORT
               value: "${DOCKER_PORT}"
+          envFrom:
+            - configMapRef:
+                name: vm-alumno-26-config              
           livenessProbe:
             httpGet:
               path: /health
