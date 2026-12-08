@@ -9,8 +9,9 @@ class MiServidor(BaseHTTPRequestHandler):
         if self.path == "/health":
             self.wfile.write(b"OK")
         else:
-            mensaje = os.environ.get("APP_MENSAJE", "Hola Mundo por defecto")
-            entorno = os.environ.get("APP_ENV", "desarrollo")
+            message = os.environ.get("APP_MENSAJE", "Hola Mundo por defecto")
+            enviroment = os.environ.get("APP_ENV", "desarrollo")
+            self.wfile.write(+ enviroment + ": " + message )
 
 
     # Evita llenar los logs con cada chequeo de salud de Kubernetes
