@@ -1,0 +1,34 @@
+#envsubst '${DOCKER_IMAGE} ${DOCKER_PORT}' < k8s/deployment.yaml | microk8s kubectl apply -f -
+#microk8s kubectl get deployment vm-alumno-26
+#microk8s kubectl get pods -l app=vm-alumno-26
+#microk8s kubectl delete pod vm-alumno-26
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vm-alumno-26
+  labels:
+    app: vm-alumno-26
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vm-alumno-26
+  template:
+    metadata:
+      labels:
+        app: vm-alumno-26
+    spec:
+      containers:
+        - name: vm-alumno-26
+          image: ${DOCKER_IMAGE}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: ${DOCKER_PORT}
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
