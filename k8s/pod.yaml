@@ -3,14 +3,14 @@ kind: Pod
 metadata:
   name: vm-alumno-26
   labels:
-    app: cloud-image
+    app: my-second-image
 spec:
   containers:
-    - name: second-image
+    - name: my-second-image
       image: ${DOCKER_IMAGE}
       imagePullPolicy: Always
       ports:
-        - containerPort: 8080 
+        - containerPort: ${DOCKER_PORT} 
       resources:
         requests:
           memory: "128Mi"
