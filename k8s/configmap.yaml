@@ -5,5 +5,5 @@ metadata:
   name: vm-alumno-26-config
 data:
   APP_ENV: "produccion"
-  APP_MENSAJE: "Hola Mundo desde ConfigMap en Kubernetes!"
+  APP_MEssage: "Hola Mundo desde ConfigMap en Kubernetes!"
   LOG_LEVEL: "INFO"
