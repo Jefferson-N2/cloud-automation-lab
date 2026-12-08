@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vm-alumno-26
+  labels:
+    app: cloud-image
+spec:
+  containers:
+    - name: second-image
+      image: ${DOCKER_IMAGE}
+      imagePullPolicy: Always
+      ports:
+        - containerPort: 8080 
+      resources:
+        requests:
+          memory: "128Mi"
+          cpu: "250m"
+        limits:
+          memory: "512Mi"
+          cpu: "500m"
