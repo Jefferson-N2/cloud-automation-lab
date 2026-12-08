@@ -1,3 +1,5 @@
+#envsubst '${DOCKER_IMAGE} ${DOCKER_PORT}' < k8s/pod.yaml | microk8s kubectl replace --force -f -
+
 apiVersion: v1
 kind: Pod
 metadata:
