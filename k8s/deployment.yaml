@@ -1,16 +1,19 @@
-#envsubst '${DOCKER_IMAGE} ${DOCKER_PORT}' < k8s/deployment.yaml | microk8s kubectl apply -f -
-#microk8s kubectl get deployment vm-alumno-26
-#microk8s kubectl get pods -l app=vm-alumno-26
-#microk8s kubectl delete pod vm-alumno-26
-#microk8s kubectl get pods -l app=vm-alumno-26
-#microk8s kubectl logs vm-alumno-26-68769b66bb-wwkng --previous
-#microk8s kubectl describe pod vm-alumno-26-68769b66bb-wwkng
-#microk8s kubectl describe pod vm-alumno-26-68769b66bb-wwkng | grep -A 12 "State:"
 
+# export DOCKER_IMAGE="tu-usuario/tu-imagen:tag"
+# export DOCKER_PORT=8080
+# envsubst '${DOCKER_IMAGE} ${DOCKER_PORT}' < k8s/deployment.yaml | microk8s kubectl apply -f -
+# microk8s kubectl rollout restart deployment vm-alumno-26
 
+# microk8s kubectl get deployment vm-alumno-26
+# microk8s kubectl get pods -l app=vm-alumno-26
+# microk8s kubectl logs -l app=vm-alumno-26 -f
+# microk8s kubectl describe pods -l app=vm-alumno-26 | grep -A 15 "Liveness:"
 
-#sudo microk8s kubectl describe secret -n kube-system microk8s-dashboard-token
-#sudo microk8s kubectl -n kubernetes-dashboard port-forward svc/kubernetes-dashboard-kong-proxy 8443:443
+# microk8s kubectl port-forward deployment/vm-alumno-26 8080:${DOCKER_PORT}
+# (En otra terminal): curl http://localhost:8080 && curl http://localhost:8080/health
+
+# sudo microk8s kubectl describe secret -n kube-system microk8s-dashboard-token
+# sudo microk8s kubectl -n kubernetes-dashboard port-forward svc/kubernetes-dashboard-kong-proxy 8443:443
 
 apiVersion: apps/v1
 kind: Deployment
@@ -34,6 +37,15 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: ${DOCKER_PORT}
+          env:
+            - name: DOCKER_PORT
+              value: "${DOCKER_PORT}"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: ${DOCKER_PORT}
+            initialDelaySeconds: 5
+            periodSeconds: 10
           resources:
             requests:
               memory: "128Mi"
