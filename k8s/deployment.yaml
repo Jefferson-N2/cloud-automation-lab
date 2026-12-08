@@ -2,6 +2,15 @@
 #microk8s kubectl get deployment vm-alumno-26
 #microk8s kubectl get pods -l app=vm-alumno-26
 #microk8s kubectl delete pod vm-alumno-26
+#microk8s kubectl get pods -l app=vm-alumno-26
+#microk8s kubectl logs vm-alumno-26-68769b66bb-wwkng --previous
+#microk8s kubectl describe pod vm-alumno-26-68769b66bb-wwkng
+#microk8s kubectl describe pod vm-alumno-26-68769b66bb-wwkng | grep -A 12 "State:"
+
+
+
+#sudo microk8s kubectl describe secret -n kube-system microk8s-dashboard-token
+#sudo microk8s kubectl -n kubernetes-dashboard port-forward svc/kubernetes-dashboard-kong-proxy 8443:443
 
 apiVersion: apps/v1
 kind: Deployment
