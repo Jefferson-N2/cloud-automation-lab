@@ -1,4 +1,4 @@
-name: CD - Publish Image
+name: CD - Publish and Deploy to OpenShift
 
 on:
   workflow_call:
@@ -9,16 +9,28 @@ on:
       version:
         required: true
         type: string
+      docker-port:
+        required: false
+        type: string
+        default: "9080"
+      k8s-namespace:
+        required: false
+        type: string
+        default: "apps-register-dev"
     secrets:
       DOCKERHUB_USERNAME:
         required: true
       DOCKERHUB_TOKEN:
         required: true
+      OPENSHIFT_SERVER:
+        required: true
+      OPENSHIFT_TOKEN:
+        required: true
 
 jobs:
-  publish:
+  publish-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
@@ -36,3 +48,35 @@ jobs:
           docker tag ${{ inputs.image-name }}:build ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:latest
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:${{ inputs.version }}
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:latest
+
+      - name: Instalar OpenShift CLI (oc)
+        uses: redhat-actions/oc-installer@v1
+        with:
+          oc_version: 'latest'
+
+      - name: Iniciar sesión en OpenShift
+        run: |
+          oc login --token="${{ secrets.OPENSHIFT_TOKEN }}" --server="${{ secrets.OPENSHIFT_SERVER }}" --insecure-skip-tls-verify=true
+
+      - name: Desplegar manifiestos en OpenShift
+        env:
+          DOCKER_IMAGE: "${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:${{ inputs.version }}"
+          DOCKER_PORT: "${{ inputs.docker-port }}"
+          K8S_NAMESPACE: "${{ inputs.k8s-namespace }}"
+        run: |
+          for file in k8s/*.yaml; do
+            if [ "$(basename "$file")" != "namespace.yaml" ]; then
+              echo "Aplicando $file..."
+              envsubst '${DOCKER_IMAGE} ${DOCKER_PORT}' < "$file" | oc apply -f - -n "$K8S_NAMESPACE"
+            fi
+          done
+
+      - name: Exponer servicio (si no existe Route) y verificar despliegue
+        env:
+          K8S_NAMESPACE: "${{ inputs.k8s-namespace }}"
+          DOCKER_PORT: "${{ inputs.docker-port }}"
+        run: |
+          oc rollout status deployment/vm-alumno-26 -n "$K8S_NAMESPACE" --timeout=120s
+          oc get route vm-alumno-26-service -n "$K8S_NAMESPACE" || oc expose service vm-alumno-26-service --port="$DOCKER_PORT" -n "$K8S_NAMESPACE"
+          echo "URL pública de la aplicación:"
+          oc get route vm-alumno-26-service -n "$K8S_NAMESPACE" -o jsonpath='http://{.spec.host}{"\n"}'
