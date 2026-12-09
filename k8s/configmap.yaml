@@ -3,7 +3,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: vm-alumno-26-config
-  namespace: vm-alumno-26
+  namespace: ${K8S_NAMESPACE}
 data:
   APP_ENV: "produccion"
   APP_MESSAGE: "Hola Mundo desde ConfigMap en Kubernetes!"
