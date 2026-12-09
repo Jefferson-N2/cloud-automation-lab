@@ -19,7 +19,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: vm-alumno-26
-  namespace: vm-alumno-26
+  namespace: ${K8S_NAMESPACE}
   labels:
     app: vm-alumno-26
 spec:
