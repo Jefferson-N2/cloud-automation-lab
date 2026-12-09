@@ -16,4 +16,7 @@ oc version --client
 ```sh 
 oc apply -f n yamls
 ```
-
+```sh 
+export K8S_NAMESPACE="vm-alumno-26"
+envsubst '${K8S_NAMESPACE}' < k8s/configmap.yaml | microk8s kubectl apply -f -
+```
