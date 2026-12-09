@@ -7,7 +7,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: vm-alumno-26-service
-  namespace: vm-alumno-26
+  namespace: ${K8S_NAMESPACE}
 spec:
   type: NodePort
   selector:
