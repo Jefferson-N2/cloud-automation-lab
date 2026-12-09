@@ -32,3 +32,7 @@ for file in k8s/*.yaml; do
   fi
 done
 ```
+```sh 
+oc expose service vm-alumno-26-service -n apps-register-dev
+oc get route vm-alumno-26-service -n apps-register-dev
+```
