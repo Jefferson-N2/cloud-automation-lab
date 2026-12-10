@@ -73,10 +73,11 @@ jobs:
           DOCKER_PORT: "${{ inputs.docker-port }}"
           K8S_NAMESPACE: "${{ secrets.K8S_NAMESPACE }}"
         run: |
+          K8S_NAMESPACE=$(echo "$K8S_NAMESPACE" | tr -d '\r\n ')
           for file in k8s/*.yaml; do
             if [ "$(basename "$file")" != "namespace.yaml" ]; then
               echo "Aplicando $file..."
-              envsubst '${DOCKER_IMAGE} ${DOCKER_PORT}' < "$file" | oc apply -f - -n "$K8S_NAMESPACE"
+              envsubst '${DOCKER_IMAGE} ${DOCKER_PORT} ${K8S_NAMESPACE}' < "$file" | oc apply -f - -n "$K8S_NAMESPACE"
             fi
           done
 
