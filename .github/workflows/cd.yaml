@@ -17,6 +17,9 @@ on:
         required: false
         type: boolean
         default: true
+      env-name:
+        required: true
+        type: string        
     secrets:
       DOCKERHUB_USERNAME:
         required: true
