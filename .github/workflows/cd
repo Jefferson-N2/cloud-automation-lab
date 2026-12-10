@@ -16,7 +16,6 @@ on:
       k8s-namespace:
         required: false
         type: string
-        default: "apps-register-dev"
     secrets:
       DOCKERHUB_USERNAME:
         required: true
