@@ -52,9 +52,12 @@ jobs:
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:latest
 
       - name: Instalar OpenShift CLI (oc)
-        uses: redhat-actions/oc-installer@v1
-        with:
-          oc_version: 'latest'
+        run: |
+          curl -sL https://openshift.com -o oc.tar.gz
+          tar -xzf oc.tar.gz oc
+          sudo mv oc /usr/local/bin/
+          rm -f oc.tar.gz
+          oc version --client
 
       - name: Iniciar sesión en OpenShift
         run: |
