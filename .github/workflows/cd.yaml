@@ -35,6 +35,7 @@ on:
 jobs:
   publish-and-deploy:
     runs-on: ubuntu-latest
+    environment: ${{ inputs.env-name }}
     timeout-minutes: 10
     steps:
       - name: Descargar código
