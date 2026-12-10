@@ -32,17 +32,18 @@ jobs:
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   cd:
-    name: CD - Server Deploy
+    name: CD - OpenShift Deploy
     needs: [ prepare, ci ]
     if: github.event_name != 'pull_request'
     uses: ./.github/workflows/cd.yml
     with:
       image-name: hello-world-image
       version: ${{ needs.prepare.outputs.version }}
-      container-name: hello-world-app
-      env-name: CI_CD_ENVIROMENT
+      docker-port: "9080"
+      expose-route: true
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
       OPENSHIFT_SERVER: ${{ secrets.OPENSHIFT_SERVER }}
       OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
+      K8S_NAMESPACE: ${{ secrets.K8S_NAMESPACE }}
