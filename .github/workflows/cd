@@ -13,9 +13,10 @@ on:
         required: false
         type: string
         default: "9080"
-      k8s-namespace:
+      expose-route:
         required: false
-        type: string
+        type: boolean
+        default: true
     secrets:
       DOCKERHUB_USERNAME:
         required: true
@@ -24,6 +25,8 @@ on:
       OPENSHIFT_SERVER:
         required: true
       OPENSHIFT_TOKEN:
+        required: true
+      K8S_NAMESPACE:
         required: true
 
 jobs:
@@ -61,7 +64,7 @@ jobs:
         env:
           DOCKER_IMAGE: "${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.image-name }}:${{ inputs.version }}"
           DOCKER_PORT: "${{ inputs.docker-port }}"
-          K8S_NAMESPACE: "${{ inputs.k8s-namespace }}"
+          K8S_NAMESPACE: "${{ secrets.K8S_NAMESPACE }}"
         run: |
           for file in k8s/*.yaml; do
             if [ "$(basename "$file")" != "namespace.yaml" ]; then
@@ -70,12 +73,20 @@ jobs:
             fi
           done
 
-      - name: Exponer servicio (si no existe Route) y verificar despliegue
+      - name: Verificar despliegue y gestionar exposición pública (Route)
         env:
-          K8S_NAMESPACE: "${{ inputs.k8s-namespace }}"
+          K8S_NAMESPACE: "${{ secrets.K8S_NAMESPACE }}"
           DOCKER_PORT: "${{ inputs.docker-port }}"
+          EXPOSE_ROUTE: "${{ inputs.expose-route }}"
         run: |
           oc rollout status deployment/vm-alumno-26 -n "$K8S_NAMESPACE" --timeout=120s
-          oc get route vm-alumno-26-service -n "$K8S_NAMESPACE" || oc expose service vm-alumno-26-service --port="$DOCKER_PORT" -n "$K8S_NAMESPACE"
-          echo "URL pública de la aplicación:"
-          oc get route vm-alumno-26-service -n "$K8S_NAMESPACE" -o jsonpath='http://{.spec.host}{"\n"}'
+
+          if [ "$EXPOSE_ROUTE" = "true" ]; then
+            echo "Exponiendo URL pública..."
+            oc get route vm-alumno-26-service -n "$K8S_NAMESPACE" || oc expose service vm-alumno-26-service --port="$DOCKER_PORT" -n "$K8S_NAMESPACE"
+            echo "URL pública de la aplicación:"
+            oc get route vm-alumno-26-service -n "$K8S_NAMESPACE" -o jsonpath='http://{.spec.host}{"\n"}'
+          else
+            echo "Modo privado activado (expose-route=false). Eliminando Route si existe..."
+            oc delete route vm-alumno-26-service -n "$K8S_NAMESPACE" --ignore-not-found=true
+          fi
