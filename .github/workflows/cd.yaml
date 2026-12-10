@@ -57,10 +57,10 @@ jobs:
 
       - name: Instalar OpenShift CLI (oc)
         run: |
-          curl -sL https://openshift.com -o oc.tar.gz
-          tar -xzf oc.tar.gz oc
+          wget -q https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux.tar.gz
+          tar -xzf openshift-client-linux.tar.gz oc
           sudo mv oc /usr/local/bin/
-          rm -f oc.tar.gz
+          rm -f openshift-client-linux.tar.gz
           oc version --client
 
       - name: Iniciar sesión en OpenShift
